@@ -278,3 +278,79 @@ module.exports = {
 ```
 
 ## Model Associations (for Foreign Keys): hasMany, hasOne, belongsTo
+
+The section on associations in the Sequelize docs is confusing. When should you use hasMany, hasOne, belongsTo, and belongsToMany? The Sequelize docs talk about the source and target models and tables, but doesn’t clearly explain which is which.
+
+In Sequelize, an association must be defined on both the target and the source models.  For clarity, let’s call them the “model containing the primary key” and the “model containing the foreign key”.  The model containing the primary key uses hasMany (1:many) and hasOne (1:1) while the model containing the foreign key uses belongsTo (1:1, 1:many).  The name of the foreign key column must be specified on both models, in the associations section.  Do not put the foreign key column in the list of columns on the model containing the foreign key.  You will get the error that the column already exists, because Sequelize will try to create it twice.  Instead, only define the foreign key in the associations section.  This project only uses one-to-many relationships. As of this writing, the docs text seems to be right, if not clear or laden with examples.  I’ve added a short summary on many-to-many associations in models and migrations a few sections down.
+
+Let’s define the model associations for the User.  We’ll handle migrations separately in the section below.  We want to associate the User model with the Context model by specifying that a User has many Contexts, and pass the name of the foreign key in the Context model (model containing the foreign key) to the User model (model containing the primary key).  We’ve also specified  onDelete: CASCADE, which tells Sequelize that if we delete a User, it should delete all that User’s Contexts.  I’m not sure if this needs to be specified on the model containing the primary key, but I’ve included it to be future-proof.  The other option is onDelete: 'SET NULL'.
+
+### Model Company 
+
+```js
+'use strict';
+module.exports = (sequelize, DataTypes) => {
+  var Company = sequelize.define('Company', {
+    id: {
+      type: DataTypes.UUID,
+      primaryKey: true,
+      defaultValue: DataTypes.UUIDV4
+    },
+    name: {
+      type: DataTypes.STRING,
+      allowNull: false
+    },
+    founded: DataTypes.INTEGER,
+    address: {
+      type: DataTypes.STRING
+    }
+  }, {});
+
+  Company.associate = (models) => {
+    Company.belongsTo(models.User, {
+      onDelete: 'CASCADE',
+      onUpdate: 'CASCADE',
+      foreignKey: {
+        userId: {
+          type: DataTypes.INTEGER,
+          allowNull: false
+        }
+      }
+    });
+
+    Company.hasMany(models.Product, {
+      foreignKey: 'companyId',
+      targetKey: 'id'
+    });
+  };
+
+  return Company;
+};
+```
+
+### Product Model
+
+```js
+'use strict';
+module.exports = (sequelize, DataTypes) => {
+  var Product = sequelize.define('Product', {
+    name: DataTypes.STRING,
+    price: DataTypes.INTEGER,
+    description: DataTypes.STRING
+  }, {});
+  Product.associate = (models) => {
+    Product.belongsTo(models.Company, {
+      foreignKey: {
+        name: 'companyId',
+        allowNull:false
+      },
+      targetKey: 'id',
+      onDelete: 'CASCADE',
+      onUpdate: 'CASCADE'
+    });
+  };
+  return Product;
+};
+```
+
+## Creating Foreign Keys in Migrations
