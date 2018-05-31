@@ -213,4 +213,68 @@ module.exports = {
 
 ```
 
-*... to be continue*
+Here’s our **Company model** once we’ve expanded the boilerplate. By default, the id column will start at 1 and assign numbers in ascending order. This pattern is okay for small projects, but it lacks sophistication. Deleted rows will leave obvious gaps in the numbering, rows in different tables will have the same ids, and the unique ids won’t all have the same number of digits. So we’re going to alter the id column to assign a UUID to each row. Sequelize has a UUID datatype that will make this a snap.
+
+```js
+'use strict';
+module.exports = (sequelize, DataTypes) => {
+  var Company = sequelize.define('Company', {
+    id: {
+      type: DataTypes.UUID,
+      primaryKey: true,
+      defaultValue: DataTypes.UUIDV4
+    },
+    name: {
+      type: DataTypes.STRING,
+      allowNull: false
+    },
+    founded: DataTypes.INTEGER,
+    address: {
+      type: DataTypes.STRING
+    }
+  }, {});
+  Company.associate = function(models) {
+    // associations can be defined here
+  };
+  return Company;
+};
+```
+And the migration:
+
+```js
+'use strict';
+module.exports = {
+  up: (queryInterface, Sequelize) => {
+    return queryInterface.createTable('Companies', {
+      id: {
+        type: Sequelize.UUID,
+        primaryKey: true,
+        defaultValue: Sequelize.UUIDV4
+      },
+      name: {
+        type: Sequelize.STRING,
+        allowNull: false
+      },
+      founded: {
+        type: Sequelize.INTEGER
+      },
+      address: {
+        type: Sequelize.STRING
+      },
+      createdAt: {
+        allowNull: false,
+        type: Sequelize.DATE
+      },
+      updatedAt: {
+        allowNull: false,
+        type: Sequelize.DATE
+      }
+    });
+  },
+  down: (queryInterface, Sequelize) => {
+    return queryInterface.dropTable('Companies');
+  }
+};
+```
+
+## Model Associations (for Foreign Keys): hasMany, hasOne, belongsTo
