@@ -453,4 +453,89 @@ module.exports = {
 };
 ```
 
-### Create Seeders
+### Create Seeds
+
+Seeds are used to populate the database with some data. Instead of using forms to populate database or using insert commands manually, this is a much better technique for doing so.
+
+#### User Seed
+
+```bash
+$ sequelize seed:generate --name user
+```
+
+Sequelize-cli generates a file similar to this one that we must complete
+
+```js
+'use strict';
+
+module.exports = {
+  up: (queryInterface, Sequelize) => {
+    /*
+      Add altering commands here.
+      Return a promise to correctly handle asynchronicity.
+
+      Example:
+      return queryInterface.bulkInsert('Person', [{
+        name: 'John Doe',
+        isBetaMember: false
+      }], {});
+    */
+  },
+
+  down: (queryInterface, Sequelize) => {
+    /*
+      Add reverting commands here.
+      Return a promise to correctly handle asynchronicity.
+
+      Example:
+      return queryInterface.bulkDelete('Person', null, {});
+    */
+  }
+};
+```
+
+**Complete User seed**
+
+```js
+'use strict';
+
+const USERS = [
+  {
+    name: 'Hicks Kidd',
+    role: 'user',
+    password: '5b0f78cb5bf11b30a51931e1',
+    salt: 'Rachael',
+    provider: 'Waller',
+    email: 'rachael.waller@waller.info'
+  },
+  {
+    name: 'Cassie Wyatt',
+    role: 'admin',
+    password: '5b0f78cb4ee116caac2330e3',
+    salt: 'Fay',
+    provider: 'Manning',
+    email: 'fay.manning@manning.net'
+  },
+  {
+    name: 'Campos Barron',
+    role: 'admin',
+    password: '5b0f78cb83057777b5cc81bf',
+    salt: 'Gibbs',
+    provider: 'Robertson',
+    email: 'gibbs.robertson@robertson.me'
+  }
+];
+
+module.exports = {
+  up: (queryInterface, Sequelize) => {
+    return queryInterface.bulkInsert('Users', USERS, {})
+    .then(() => console.log('finished populating users'))
+    .catch(err => console.log('error populating users', err))
+  },
+
+  down: (queryInterface, Sequelize) => {
+    return queryInterface.bulkDelete('Users', null, {})
+  }
+};
+
+```
