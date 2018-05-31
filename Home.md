@@ -540,4 +540,4 @@ module.exports = {
 
 ```
 
-*The complete guide of this workshop will continue*
+*The complete guide of this workshop will continue ...*
