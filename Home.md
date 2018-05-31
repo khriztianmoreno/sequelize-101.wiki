@@ -6,7 +6,7 @@ Install the Sequelize CLI (command line interface) globally
 $ npm i -g sequelize-cli
 ```
 
-#### Using the Sequelize CLI
+## Using the Sequelize CLI
 One of the great things about Sequelize is that it comes with a command line interface that generates skeletal models and migrations for us to expand and customize. Sequelize adds some convention to the configuration-heavy Node environment to make our lives much easier.
 
 Start by running `sequelize init` in your project’s root directory. This will add a bunch of directories and files to your project. For now, we’re interested in the models directory. Open models. You should find an index.js file that looks something like this:
@@ -53,7 +53,7 @@ module.exports = db;
 
 This model is the root model that will allow Sequelize to read all the other models you make. It connects your app to the database by way of the lowercase `sequelize` instance of the `Sequelize` constructor, which, for now, reads the connection configuration set in the config file, places it in the db object, and exports that connection along with all of your models to be read by other files in your app (*module.exports = db*)  That db variable also includes the Sequelize constructor itself.
 
-#### Sequelize CLI Part II: Generating Models
+## Sequelize CLI Part II: Generating Models
 We’ve got our index file connecting our connection and our models. Now, to generate models and migrations: on the CLI, type:
 
 ```bash
@@ -74,7 +74,7 @@ And, like magic, you should have several files that weren’t there before in yo
 
 Now we’re going to edit these files so that they fully reflect the relationships between the data that we intend and validate our data as it’s saved (or not saved if invalid).
 
-#### Editing Models and Migrations (Not Including Associations/Foreign Keys)
+## Editing Models and Migrations (Not Including Associations/Foreign Keys)
 Let’s start with the User model file. The generated file reads as follows:
 
 ```js
@@ -128,8 +128,7 @@ Now we need to edit the boilerplate User migration to reflect the changes we’v
 
 
 ```js
-'use strict'
-
+'use strict';
 module.exports = {
   up: (queryInterface, Sequelize) => {
     return queryInterface.createTable('Users', {
@@ -139,13 +138,13 @@ module.exports = {
         primaryKey: true,
         type: Sequelize.INTEGER
       },
+      name: {
+        type: Sequelize.STRING
+      },
       email: {
         type: Sequelize.STRING
       },
       password: {
-        type: Sequelize.STRING
-      },
-      name: {
         type: Sequelize.STRING
       },
       role: {
@@ -159,28 +158,29 @@ module.exports = {
         allowNull: false,
         type: Sequelize.DATE
       }
-    })
+    });
   },
   down: (queryInterface, Sequelize) => {
-    return queryInterface.dropTable('Users')
+    return queryInterface.dropTable('Users');
   }
-}
-
+};
 ```
-
 
 And here is the migration edited to reflect the changes in the User model.
 
-
 ```js
+'use strict';
 module.exports = {
   up: (queryInterface, Sequelize) => {
     return queryInterface.createTable('Users', {
       id: {
         allowNull: false,
+        autoIncrement: true,
         primaryKey: true,
-        type: Sequelize.UUID,
-        defaultValue: Sequelize.UUIDV4
+        type: Sequelize.INTEGER
+      },
+      name: {
+        type: Sequelize.STRING
       },
       email: {
         type: Sequelize.STRING,
@@ -190,12 +190,12 @@ module.exports = {
         type: Sequelize.STRING,
         allowNull: false
       },
-      name: {
-        type: Sequelize.STRING
-      },
       role: {
-        type: Sequelize.STRING
+        type: Sequelize.STRING,
+        defaultValue: 'user'
       },
+      provider: Sequelize.STRING,
+      salt: Sequelize.STRING,
       createdAt: {
         allowNull: false,
         type: Sequelize.DATE
@@ -204,12 +204,13 @@ module.exports = {
         allowNull: false,
         type: Sequelize.DATE
       }
-    })
+    });
   },
   down: (queryInterface, Sequelize) => {
-    return queryInterface.dropTable('Users')
+    return queryInterface.dropTable('Users');
   }
-}
+};
+
 ```
 
 *... to be continue*
