@@ -539,3 +539,5 @@ module.exports = {
 };
 
 ```
+
+*The complete guide of this workshop will continue*
